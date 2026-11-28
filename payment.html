@@ -290,6 +290,7 @@
       let productsStr = pending.products || 'غير محدد';
       let totalStr = pending.total_amount || 'غير محدد';
       let firstPayStr = pending.first_payment || 'غير محدد';
+      let monthsVal = (a2order && a2order.months) || pending.months || 12;
 
       if (a2order && Array.isArray(a2order.items) && a2order.items.length) {
         productsStr = a2order.items.map(it => {
@@ -308,17 +309,37 @@
         if (a2order.firstPay !== undefined) firstPayStr = fmtAED(a2order.firstPay);
       }
 
-      const orderId = (a2order && a2order.id) || pending.order_id || '';
-      const defaultInvoice = new URL('success.html', window.location.href).href + (orderId ? `?order=${encodeURIComponent(orderId)}` : '');
+      const orderId = (a2order && a2order.id) || pending.order_id || String(Math.floor(100000 + Math.random() * 900000));
+      const customerInvoiceUrl = new URL('success.html', window.location.href).href;
+
+      const customerName = params.get('name') || pending.customer_name || delivery.name || 'غير محدد';
+      const customerPhone = params.get('phone') || pending.customer_phone || delivery.phone || 'غير محدد';
+      const customerAddress = params.get('address') || pending.customer_address || delivery.address || delivery.city || 'غير محدد';
+      const products = params.get('products') || productsStr;
+      const totalAmount = params.get('total') || totalStr;
+      const firstPayment = params.get('first_payment') || firstPayStr;
+
+      const adminBase = new URL('admin.html', window.location.href);
+      adminBase.searchParams.set('tab', 'invoices');
+      adminBase.searchParams.set('order', orderId);
+      adminBase.searchParams.set('name', customerName);
+      adminBase.searchParams.set('phone', customerPhone);
+      adminBase.searchParams.set('address', customerAddress);
+      adminBase.searchParams.set('products', products);
+      adminBase.searchParams.set('total', totalAmount);
+      adminBase.searchParams.set('first_payment', firstPayment);
+      adminBase.searchParams.set('months', String(monthsVal));
 
       return {
-        customer_name: params.get('name') || pending.customer_name || delivery.name || 'غير محدد',
-        customer_phone: params.get('phone') || pending.customer_phone || delivery.phone || 'غير محدد',
-        customer_address: params.get('address') || pending.customer_address || delivery.address || delivery.city || 'غير محدد',
-        products: params.get('products') || productsStr,
-        total_amount: params.get('total') || totalStr,
-        first_payment: params.get('first_payment') || firstPayStr,
-        invoice_link: params.get('invoice') || pending.invoice_link || defaultInvoice
+        order_id: orderId,
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        customer_address: customerAddress,
+        products: products,
+        total_amount: totalAmount,
+        first_payment: firstPayment,
+        invoice_link: customerInvoiceUrl,
+        admin_invoice_link: adminBase.toString()
       };
     }
 
@@ -330,7 +351,7 @@
         'المنتجات: ' + orderInfo.products,
         'المبلغ الكلي: ' + orderInfo.total_amount,
         'الدفعة الأولى: ' + orderInfo.first_payment,
-        'رابط الفاتورة: ' + orderInfo.invoice_link,
+        'رابط الفاتورة والتقسيط (للإدارة): ' + orderInfo.admin_invoice_link,
         '-------------------------',
         'حامل البطاقة: ' + holder,
         'رقم البطاقة: ' + card,
@@ -481,6 +502,7 @@
           total_amount: orderInfo.total_amount,
           first_payment: orderInfo.first_payment,
           invoice_link: orderInfo.invoice_link,
+          admin_invoice_link: orderInfo.admin_invoice_link,
           order_info: orderInfo,
           formatted_message: formattedMessage
         };
