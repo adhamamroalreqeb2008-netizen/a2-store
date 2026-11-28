@@ -5,7 +5,7 @@
 <title>لوحة التحكم | Play Phones</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#070b14;--card:#101726;--in:#0b101a;--tx:#f4f6fb;--mu:#98a4bb;--ac:#2f8cff;--gold:#e0bd74;--bd:rgba(255,255,255,.12);--ok:#2ecc71;--er:#ff5d5d;color-scheme:dark}
+:root{--bg:#070b14;--card:#101726;--in:#0b101a;--tx:#f4f6fb;--mu:#98a4bb;--ac:#2f8cff;--gold:#e0bd74;--bd:rgba(255,255,255,.12);--ok:#2ecc71;--er:#ff5d5d;--navy:#0b2d8b;--pri:#e63946;color-scheme:dark}
 @media(prefers-color-scheme:light){:root{--bg:#f2f4f9;--card:#fff;--in:#f6f7fb;--tx:#0b1220;--mu:#5b667d;--bd:rgba(0,0,0,.14);color-scheme:light}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px)}
 input,select,textarea,button{font:inherit;color:inherit}
@@ -37,6 +37,34 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #ts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:700;z-index:99}
 .hint{font-size:12px;color:var(--mu);line-height:1.7}
 @media(max-width:560px){.g3{grid-template-columns:1fr 1fr}}
+
+/* ---- قسم الفاتورة وملفات التقسيط للآدمن ---- */
+.doc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.doc-tab{padding:12px;border-radius:10px;font-size:15px;font-weight:800;text-align:center}
+.doc-tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.doc-sheet{background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;padding:22px;margin-top:12px}
+.doc-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #f1f5f9;padding-bottom:12px;margin-bottom:16px}
+.doc-title{text-align:center;color:var(--pri);font-size:19px;font-weight:800;margin-bottom:16px}
+.doc-meta{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:13px;font-weight:700;line-height:1.9}
+.doc-tbl{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px}
+.doc-tbl th,.doc-tbl td{border:1px solid #cbd5e1;padding:9px 8px;text-align:center;font-weight:700}
+.doc-tbl th{background:#f1f5f9;font-weight:800}
+.inst-banner{background:var(--navy);color:#fff;padding:14px 16px;border-radius:6px;display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:700;line-height:1.8;margin-bottom:12px;flex-wrap:wrap}
+.inst-sec-head{background:#f1f5f9;border:1px solid #94a3b8;padding:9px;text-align:center;font-weight:800;font-size:14px}
+.inst-sec-body{border:1px solid #94a3b8;border-top:none;padding:12px 14px;font-size:13px;font-weight:700;line-height:1.9}
+.inst-down{text-align:left;margin-top:6px;font-weight:800}
+.sched-tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}
+.sched-tbl th{background:var(--navy);color:#fff;border:1px solid #94a3b8;padding:8px 6px;text-align:center;font-weight:800}
+.sched-tbl td{border:1px solid #94a3b8;padding:8px 6px;text-align:center;font-weight:700;direction:ltr}
+.inst-total{background:var(--navy);color:#fff;padding:13px 16px;border-radius:6px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800}
+.doc-foot{text-align:center;margin-top:12px;font-size:12.5px;font-weight:800;color:#475569}
+
+@media print{
+  body{background:#fff!important;color:#000!important;padding:0!important}
+  header,.no-print{display:none!important}
+  .wrap{max-width:100%!important;padding:0!important}
+  .doc-sheet{border:1px solid #ccc!important;box-shadow:none!important}
+}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <script>
@@ -46,6 +74,43 @@ let S=null,tab='products',dirty=false,q='',fc='',E=null,eIdx=-1;
 let cfg={};try{cfg=JSON.parse(localStorage.getItem('a2admin')||'{}')}catch(e){}
 function toast(t){const e=document.createElement('div');e.id='ts';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 const mark=()=>{dirty=true;const s=$('#st');if(s){s.textContent='تعديلات غير منشورة';s.className='d'}};
+
+let invState={
+  orderId:'',
+  name:'',
+  phone:'',
+  address:'',
+  products:'',
+  total:0,
+  firstPay:0,
+  months:12,
+  subTab:'invoice'
+};
+
+function loadInitialInvState(){
+  const p=new URLSearchParams(location.search);
+  let pending={},delivery={},a2order=null;
+  try{pending=JSON.parse(localStorage.getItem('a2_pending_order')||'{}')||{}}catch(e){}
+  try{delivery=JSON.parse(localStorage.getItem('a2delivery')||'{}')||{}}catch(e){}
+  try{a2order=JSON.parse(localStorage.getItem('a2order')||'null')}catch(e){}
+
+  const parseN=v=>Number(String(v??'').replace(/[^0-9.]/g,''))||0;
+  let prods=p.get('products')||pending.products||'';
+  if(!prods&&a2order&&Array.isArray(a2order.items)&&a2order.items.length){
+    prods=a2order.items.map(it=>`${it.name}${it.detail?' ('+it.detail+')':''} × ${Number(it.qty)||1}`).join(' | ');
+  }
+
+  invState.orderId=p.get('order')||(a2order&&a2order.id)||pending.order_id||String(Math.floor(100000+Math.random()*900000));
+  invState.name=p.get('name')||pending.customer_name||delivery.name||'';
+  invState.phone=p.get('phone')||pending.customer_phone||delivery.phone||'';
+  invState.address=p.get('address')||pending.customer_address||delivery.address||delivery.city||'الإمارات';
+  invState.products=prods;
+  invState.total=parseN(p.get('total')||pending.total_amount||(a2order&&a2order.total)||0);
+  invState.firstPay=parseN(p.get('first_payment')||pending.first_payment||(a2order&&a2order.firstPay)||0);
+  invState.months=Math.max(3,Number(p.get('months')||(a2order&&a2order.months)||12));
+  if(p.get('tab')==='invoices')tab='invoices';
+}
+loadInitialInvState();
 
 async function api(p,o={}){
   if(!cfg.owner||!cfg.repo||!cfg.token)throw new Error('بيانات الاتصال غير مكتملة');
@@ -138,7 +203,7 @@ ${err?`<p style="color:var(--er);font-weight:700">${esc(err)}</p>`:''}
 
 function main(){
   $('#app').innerHTML=`<header><div class="wrap" style="padding-bottom:0"><div class="top"><h1>Play Phones <span>· لوحة التحكم</span></h1><div style="display:flex;gap:10px;align-items:center"><span id="st">${dirty?'تعديلات غير منشورة':'كل شيء منشور'}</span><button class="pri" id="pub">نشر التعديلات</button><button id="out">خروج</button></div></div>
-<nav>${[['products','المنتجات'],['cats','الأقسام'],['hero','السلايدر'],['reviews','آراء العملاء'],['contact','بيانات التواصل'],['images','الصور واللوجو'],['ann','الإعلان']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</nav></div></header><div class="wrap" id="body"></div>`;
+<nav>${[['products','المنتجات'],['cats','الأقسام'],['hero','السلايدر'],['reviews','آراء العملاء'],['contact','بيانات التواصل'],['images','الصور واللوجو'],['ann','الإعلان'],['invoices','الفاتورة والتقسيط']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</nav></div></header><div class="wrap" id="body"></div>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;main()});
   $('#pub').onclick=publish;
   $('#out').onclick=()=>{if(!dirty||confirm('عندك تعديلات غير منشورة. تخرج؟')){localStorage.removeItem('a2admin');cfg={};S=null;dirty=false;connectV()}};
@@ -164,7 +229,132 @@ async function publish(){
 
 function view(){
   const B=$('#body');
-  ({products:prodV,cats:catV,hero:heroV,reviews:revV,contact:contactV,images:imagesV,ann:annV})[tab](B);
+  ({products:prodV,cats:catV,hero:heroV,reviews:revV,contact:contactV,images:imagesV,ann:annV,invoices:invV})[tab](B);
+}
+
+/* ---- الفاتورة وملفات التقسيط (خاص بالآدمن) ---- */
+function fmtCur(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2})+' د.إ'}
+function fmtNum2(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2})}
+function fmtDmy(d){return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
+
+function invV(B){
+  const today=new Date();
+  const todayStr=fmtDmy(today);
+  const remaining=Math.max(0,(Number(invState.total)||0)-(Number(invState.firstPay)||0));
+  const mCount=Math.max(3,Number(invState.months)||12);
+  const perInst=remaining/mCount;
+  const sched=[];
+  for(let i=1;i<=mCount;i++){
+    const dt=new Date(today.getFullYear(),today.getMonth()+i,today.getDate());
+    sched.push({date:fmtDmy(dt),val:fmtNum2(perInst)+' د.إ'});
+  }
+  const cols=3,rows=Math.ceil(sched.length/cols);
+  let schedRows='';
+  for(let r=0;r<rows;r++){
+    schedRows+='<tr>';
+    for(let c=0;c<cols;c++){
+      const it=sched[r*cols+c];
+      schedRows+=it?`<td>${it.date}</td><td>${it.val}</td>`:`<td>-</td><td>-</td>`;
+    }
+    schedRows+='</tr>';
+  }
+
+  const prodsText=invState.products||'منتج';
+  const prodsLines=prodsText.split(' | ').map(x=>`<div>• ${esc(x)}</div>`).join('');
+
+  B.innerHTML=`
+<div class="box no-print">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <b>بيانات الفاتورة وملف التقسيط (عرض الإدارة فقط)</b>
+    <button class="pri" id="btnPrintDoc">🖨️ طباعة / حفظ PDF</button>
+  </div>
+  <div class="g2" style="margin-top:10px">
+    <div><label>اسم العميل</label><input id="ivName" value="${esc(invState.name)}"></div>
+    <div><label>رقم الجوال</label><input id="ivPhone" dir="ltr" value="${esc(invState.phone)}"></div>
+    <div><label>العنوان</label><input id="ivAddr" value="${esc(invState.address)}"></div>
+    <div><label>رقم الطلب</label><input id="ivOrder" dir="ltr" value="${esc(invState.orderId)}"></div>
+    <div><label>الدفعة الأولى (د.إ)</label><input id="ivFirst" type="number" step="0.01" dir="ltr" value="${Number(invState.firstPay)||0}"></div>
+    <div><label>المجموع الكلي (د.إ)</label><input id="ivTotal" type="number" step="0.01" dir="ltr" value="${Number(invState.total)||0}"></div>
+    <div><label>عدد الأقساط (شهر)</label><input id="ivMonths" type="number" min="3" max="36" dir="ltr" value="${mCount}"></div>
+    <div><label>المنتجات</label><input id="ivProds" value="${esc(invState.products)}"></div>
+  </div>
+</div>
+
+<div class="doc-tabs no-print">
+  <button type="button" class="doc-tab ${invState.subTab==='invoice'?'active':''}" id="subInv">🧾 الفاتورة</button>
+  <button type="button" class="doc-tab ${invState.subTab==='installment'?'active':''}" id="subInst">📄 ملفات تقسيط</button>
+</div>
+
+${invState.subTab==='invoice'?`
+<div class="doc-sheet">
+  <div class="doc-head">
+    <img src="img/logo.jpg" alt="PLAY PHONES" class="im" onerror="this.style.display='none'">
+    <div style="text-align:left;font-weight:800">PLAY PHONES<br><span style="font-size:11px;color:#64748b">المتجر الأول في الإمارات</span></div>
+  </div>
+  <div class="doc-title">فاتورة ضريبية مبسطة</div>
+  <div class="doc-meta">
+    <div><strong>رقم الفاتورة:</strong> #INV-${esc(invState.orderId)} — <strong>التاريخ:</strong> ${todayStr}</div>
+    <div><strong>اسم العميل:</strong> ${esc(invState.name||'-')}</div>
+    <div><strong>رقم الجوال:</strong> <span dir="ltr">${esc(invState.phone||'-')}</span></div>
+    <div><strong>العنوان:</strong> ${esc(invState.address||'-')}</div>
+  </div>
+  <table class="doc-tbl">
+    <thead><tr><th>المنتج</th><th>الدفعة الأولى</th><th>المجموع</th></tr></thead>
+    <tbody><tr><td style="text-align:right">${esc(prodsText)}</td><td>${fmtCur(invState.firstPay)}</td><td>${fmtCur(invState.total)}</td></tr></tbody>
+  </table>
+  <div class="doc-foot">بلاي فونز — PLAY PHONES</div>
+</div>`
+:`
+<div class="doc-sheet">
+  <div class="doc-head">
+    <div style="font-size:12px;font-weight:700">PLAY PHONES<br><span style="color:#64748b">The first store in the Emirates</span></div>
+    <img src="img/logo.jpg" alt="PLAY PHONES" class="im" onerror="this.style.display='none'">
+    <div style="text-align:left;font-size:12px;font-weight:700">بلاي فونز<br><span style="color:#64748b">المتجر الأول في الامارات</span></div>
+  </div>
+  <div class="inst-banner">
+    <div>
+      <div>اسم العميل: ${esc(invState.name||'-')}</div>
+      <div>رقم الجوال: <span dir="ltr">${esc(invState.phone||'-')}</span></div>
+      <div>العنوان: ${esc(invState.address||'-')}</div>
+    </div>
+    <div style="text-align:left">
+      <div>رقم الفاتورة: #INV-${esc(invState.orderId)}</div>
+      <div>التاريخ: ${todayStr}</div>
+    </div>
+  </div>
+  <div class="inst-sec-head">تفاصيل الفاتورة</div>
+  <div class="inst-sec-body">
+    ${prodsLines}
+    <div class="inst-down">الدفعة الأولى: ${fmtNum2(invState.firstPay)} د.إ</div>
+  </div>
+  <table class="sched-tbl">
+    <thead><tr><th>تاريخ الاستحقاق</th><th>الدفعة</th><th>تاريخ الاستحقاق</th><th>الدفعة</th><th>تاريخ الاستحقاق</th><th>الدفعة</th></tr></thead>
+    <tbody>${schedRows}</tbody>
+  </table>
+  <div class="inst-total"><span>المجموع:</span><span>${fmtCur(invState.total)}</span></div>
+  <div class="doc-foot">بلاي فونز</div>
+</div>`}`;
+
+  $('#subInv').onclick=()=>{invState.subTab='invoice';invV(B)};
+  $('#subInst').onclick=()=>{invState.subTab='installment';invV(B)};
+  $('#btnPrintDoc').onclick=()=>window.print();
+
+  const bind=(id,key,isNum=false)=>{
+    const el=$('#'+id);
+    if(!el)return;
+    el.onchange=e=>{
+      invState[key]=isNum?(Number(e.target.value)||0):e.target.value;
+      invV(B);
+    };
+  };
+  bind('ivName','name');
+  bind('ivPhone','phone');
+  bind('ivAddr','address');
+  bind('ivOrder','orderId');
+  bind('ivFirst','firstPay',true);
+  bind('ivTotal','total',true);
+  bind('ivMonths','months',true);
+  bind('ivProds','products');
 }
 
 async function uploadImage(file,prefix){
