@@ -3,57 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الفاتورة وعقد التقسيط - PLAY PHONES</title>
+<title>الفاتورة وملفات التقسيط - PLAY PHONES</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --primary-color: #e63946;
-    --text-main: #2b2b2b;
-    --border-color: #e0e0e0;
+    --navy: #0b2d8b;
+    --navy-light: #1844b8;
+    --text-main: #202124;
+    --border-color: #cbd5e1;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
-  
+
   body {
-    background-color: #f4f6f9;
+    background-color: #eef2f7;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     min-height: 100vh;
     padding: 20px;
+    color: var(--text-main);
   }
 
   .success-card {
     background: #ffffff;
     width: 100%;
-    max-width: 650px;
-    padding: 40px 30px;
-    border-radius: 12px;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    max-width: 680px;
+    padding: 36px 28px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
     text-align: center;
     margin-bottom: 20px;
   }
   .success-icon {
-    width: 70px;
-    height: 70px;
+    width: 68px;
+    height: 68px;
     background: #e6f4ea;
     color: #137333;
-    font-size: 35px;
+    font-size: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    margin: 0 auto 20px auto;
+    margin: 0 auto 18px auto;
   }
-  h1 { font-size: 24px; font-weight: 800; color: #202124; margin-bottom: 10px; }
-  p { font-size: 14px; color: #5f6368; line-height: 1.6; margin-bottom: 30px; }
+  h1 { font-size: 23px; font-weight: 800; color: #202124; margin-bottom: 8px; }
+  p { font-size: 14px; color: #5f6368; line-height: 1.6; margin-bottom: 24px; }
 
   .details-box {
     background: #f8f9fa;
-    border-radius: 8px;
-    padding: 15px 20px;
-    margin-bottom: 30px;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
     text-align: right;
   }
   .detail-row {
@@ -61,20 +64,46 @@
     justify-content: space-between;
     font-size: 14px;
     padding: 8px 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #e5e7eb;
   }
   .detail-row:last-child { border-bottom: none; }
-  .detail-row span:first-child { color: #5f6368; font-weight: 600; }
-  .detail-row span:last-child { color: #202124; font-weight: 700; }
-  .status-badge { color: #137333; background: #e6f4ea; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+  .detail-row span:first-child { color: #5f6368; font-weight: 700; }
+  .detail-row span:last-child { color: #202124; font-weight: 800; }
+  .status-badge { color: #137333; background: #e6f4ea; padding: 2px 10px; border-radius: 6px; font-size: 12px; }
+
+  .section-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    padding: 13px 14px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+    box-shadow: 0 6px 18px rgba(11, 45, 139, 0.22);
+  }
 
   .btn-group {
     display: flex;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
   }
   .btn {
     flex: 1;
+    min-width: 150px;
     padding: 12px;
     border-radius: 8px;
     font-size: 14px;
@@ -88,33 +117,40 @@
   }
   .btn-primary { background: #202124; color: #fff; border: none; }
   .btn-outline { background: #fff; color: #202124; border: 1px solid #dadce0; }
-  
+
   .continue-link {
     font-size: 13px;
     color: #1a73e8;
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 700;
   }
   .continue-link:hover { text-decoration: underline; }
 
-  .invoice-print-container { display: none; }
-
-  @media print {
-    body { background: #fff; }
-    .success-card { display: none !important; }
-    .invoice-print-container { display: block !important; width: 100%; }
+  .invoice-print-container {
+    width: 100%;
+    max-width: 680px;
+    display: none;
+  }
+  .invoice-print-container.show {
+    display: block;
   }
 
-  /* تصميم الفاتورة وعقد التقسيط المدمج */
-  .invoice-box, .contract-box {
+  @media print {
+    body { background: #fff; padding: 0; }
+    .success-card, .section-switcher, .no-print { display: none !important; }
+    .invoice-print-container { display: block !important; max-width: 100%; }
+    .tab-panel { display: block !important; }
+  }
+
+  /* قسم 1: الفاتورة */
+  .invoice-box, .contract-box, .installment-file-box {
     background: #ffffff;
     width: 100%;
-    max-width: 650px;
-    margin: 0 auto 30px auto;
-    padding: 30px;
+    margin: 0 auto 24px auto;
+    padding: 24px;
     color: var(--text-main);
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
+    border: 1px solid #dce3ec;
+    border-radius: 10px;
   }
 
   .inv-header {
@@ -122,41 +158,41 @@
     justify-content: space-between;
     align-items: center;
     border-bottom: 2px solid #f0f0f0;
-    padding-bottom: 15px;
-    margin-bottom: 20px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
   }
-  .logo-img { height: 55px; width: auto; object-fit: contain; }
+  .logo-img { height: 52px; width: auto; object-fit: contain; }
   .invoice-title {
     text-align: center;
     font-size: 20px;
     font-weight: 800;
     color: var(--primary-color);
-    margin: 15px 0 25px 0;
+    margin: 12px 0 20px 0;
   }
   .top-info-box {
     display: flex;
     justify-content: space-between;
     border: 1px solid #f0f0f0;
-    padding: 15px 20px;
-    border-radius: 6px;
-    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 18px;
     background: #fafafa;
     font-size: 13px;
     font-weight: 700;
   }
-  .top-info-col div { margin-bottom: 8px; }
+  .top-info-col div { margin-bottom: 6px; }
 
   .customer-section {
     border: 1px solid #f0f0f0;
-    border-radius: 6px;
-    padding: 15px 20px;
-    margin-bottom: 25px;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
     background: #fafafa;
   }
   .customer-section h3 {
     font-size: 14px;
     color: var(--primary-color);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     font-weight: 800;
   }
   .cust-row { font-size: 13px; margin-bottom: 6px; font-weight: 700; color: #333; }
@@ -164,13 +200,13 @@
   .items-table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
   }
   .items-table th {
     background: #f1f3f5;
     border-top: 1px solid var(--border-color);
     border-bottom: 1px solid var(--border-color);
-    padding: 12px 10px;
+    padding: 11px 10px;
     font-size: 13px;
     font-weight: 800;
     color: #333;
@@ -178,7 +214,7 @@
   }
   .items-table th:last-child, .items-table td:last-child { text-align: left; }
   .items-table td {
-    padding: 15px 10px;
+    padding: 12px 10px;
     border-bottom: 1px solid var(--border-color);
     font-size: 13px;
     font-weight: 600;
@@ -191,8 +227,8 @@
     background: #fff8f8;
     border: 1px solid #fde8e8;
     border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 25px;
+    padding: 18px;
+    margin-bottom: 20px;
   }
   .summary-details { flex: 1; }
   .summary-row {
@@ -200,7 +236,7 @@
     justify-content: space-between;
     font-size: 14px;
     font-weight: 700;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .summary-row.total-bold { font-size: 16px; font-weight: 800; color: #000; border-top: 1px solid #f5c6cb; padding-top: 8px; }
   .summary-row.paid-row { color: var(--primary-color); }
@@ -208,50 +244,126 @@
 
   .certified-stamp-box {
     text-align: center;
-    padding-right: 20px;
+    padding-right: 18px;
   }
   .certified-stamp-box span { font-size: 12px; font-weight: 800; color: #666; display: block; margin-bottom: 8px; }
 
+  /* قسم 2: ملفات التقسيط */
+  .inst-top-banner {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 18px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+  .inst-section-bar {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 10px 14px;
+    font-weight: 800;
+    font-size: 14px;
+    text-align: center;
+  }
+  .inst-product-box {
+    border: 1px solid #cbd5e1;
+    border-top: none;
+    padding: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.9;
+  }
+  .inst-downpayment {
+    text-align: left;
+    margin-top: 8px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    font-size: 12.5px;
+  }
+  .schedule-table th {
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 8px;
+    border: 1px solid #94a3b8;
+    font-weight: 800;
+    text-align: center;
+  }
+  .schedule-table td {
+    padding: 9px 8px;
+    border: 1px solid #94a3b8;
+    text-align: center;
+    font-weight: 700;
+    direction: ltr;
+  }
+  .inst-total-bar {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .inst-brand-footer {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #334155;
+  }
+
   .footer-note {
     text-align: center;
-    margin-top: 20px;
+    margin-top: 16px;
     font-size: 11px;
     color: #777;
     font-weight: 600;
     line-height: 1.6;
     border-top: 1px dashed #ddd;
-    padding-top: 15px;
+    padding-top: 12px;
   }
 
-  /* تنسيق صفحة العقد المدمجة */
   .contract-title {
     text-align: center;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 800;
-    margin-bottom: 25px;
+    margin-bottom: 18px;
     text-decoration: underline;
   }
   .contract-body {
-    font-size: 14px;
-    line-height: 2.2;
+    font-size: 13.5px;
+    line-height: 2.1;
     color: #222;
     text-align: justify;
-    margin-bottom: 30px;
+    margin-bottom: 24px;
   }
   .signature-section {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     border-top: 1px solid #eee;
-    padding-top: 20px;
+    padding-top: 16px;
   }
   .sig-img-box {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    vertical-align: middle;
   }
 </style>
 </head>
@@ -259,8 +371,8 @@
 
 <div class="success-card">
   <div class="success-icon">✓</div>
-  <h1>تم استلام طلبك وعقد التقسيط بنجاح!</h1>
-  <p>تم إعداد الفاتورة وعقد بيع بالتقسيط تلقائياً. يمكنك طباعتها معاً.</p>
+  <h1>تم استلام طلبك بنجاح!</h1>
+  <p>اختر القسم المطلوب لعرض أو طباعة الفاتورة وملفات التقسيط.</p>
 
   <div class="details-box">
     <div class="detail-row">
@@ -273,126 +385,171 @@
     </div>
   </div>
 
+  <div class="section-switcher">
+    <button type="button" id="btnShowInvoice" class="tab-btn active" onclick="openSection('invoice')">🧾 الفاتورة</button>
+    <button type="button" id="btnShowInstallment" class="tab-btn" onclick="openSection('installment')">📄 ملفات تقسيط</button>
+  </div>
+
   <div class="btn-group">
     <a href="index.html" class="btn btn-outline">🏠 الرئيسية</a>
-    <button onclick="downloadInvoicePDF()" class="btn btn-primary">🖨️ طباعة الفاتورة والعقد</button>
+    <button type="button" onclick="downloadInvoicePDF()" class="btn btn-primary">🖨️ طباعة</button>
   </div>
 
   <a href="index.html" class="continue-link">← تابع التسوق</a>
 </div>
 
-<!-- حاوية الطباعة والملفات (الفاتورة + العقد معاً) -->
-<div class="invoice-print-container">
-  
-  <!-- 1. الفاتورة الضريبية المبسطة -->
-  <div class="invoice-box">
-    <div class="inv-header">
-      <div>
-        <img src="img/logo.jpg" alt="PLAY PHONES" class="logo-img" onerror="this.style.display='none'">
-      </div>
-      <div style="text-align: left;">
-        <p style="font-size: 16px; font-weight: 800; color: #000;">PLAY PHONES</p>
-      </div>
-    </div>
+<div id="printContainer" class="invoice-print-container show">
 
-    <div class="invoice-title">فاتورة ضريبية مبسطة</div>
-
-    <div class="top-info-box">
-      <div class="top-info-col">
-        <div>رقم الطلب: <span id="invNum">SAM-726447</span></div>
-        <div id="invDate">تاريخ الطلب: --/--/----</div>
-      </div>
-      <div class="top-info-col" style="text-align: left;">
-        <div>حالة الدفع: <span style="color: #137333;">مكتمل</span></div>
-        <div>طريقة الدفع: <span id="payMethodText">تقسيط</span></div>
-      </div>
-    </div>
-
-    <div class="customer-section">
-      <h3>بيانات العميل:</h3>
-      <div class="cust-row">الاسم: <span id="custName"></span></div>
-      <div class="cust-row">رقم واتساب: <span id="custPhone"></span></div>
-      <div class="cust-row">العنوان: <span id="custCity"></span></div>
-    </div>
-
-    <table class="items-table">
-      <thead>
-        <tr>
-          <th>المنتج</th>
-          <th>الكمية</th>
-          <th>سعر الوحدة</th>
-          <th>الإجمالي</th>
-        </tr>
-      </thead>
-      <tbody id="itemsTableBody"></tbody>
-    </table>
-
-    <div class="summary-section-box">
-      <div class="summary-details">
-        <div class="summary-row">
-          <span>المجموع الفرعي:</span>
-          <span id="subTotalVal">0.00 د.إ</span>
+  <!-- القسم الأول: الفاتورة -->
+  <div id="panel-invoice" class="tab-panel">
+    <div class="invoice-box">
+      <div class="inv-header">
+        <div>
+          <img src="img/logo.jpg" alt="PLAY PHONES" class="logo-img" onerror="this.style.display='none'">
         </div>
-        <div class="summary-row installment-row">
-          <span>خطة التقسيط:</span>
-          <span id="installMonths">3 شهر</span>
-        </div>
-        <div class="summary-row total-bold">
-          <span>الإجمالي:</span>
-          <span id="grandTotalVal">0.00 د.إ</span>
-        </div>
-        <div class="summary-row paid-row">
-          <span>الدَفعة الأولى (تم دفعها):</span>
-          <span id="firstPayVal">0.00 د.إ</span>
+        <div style="text-align: left;">
+          <p style="font-size: 16px; font-weight: 800; color: #000;">PLAY PHONES</p>
         </div>
       </div>
 
-      <div class="certified-stamp-box">
-        <span>الختم المعتمد</span>
-        <img src="img/logo.jpg" alt="Stamp" style="height:45px; object-fit:contain;" onerror="this.style.display='none'">
-      </div>
-    </div>
+      <div class="invoice-title">فاتورة ضريبية مبسطة</div>
 
-    <div class="footer-note">
-      شكراً لتسوقكم معنا!<br>PLAY PHONES - المتجر الأول في الإمارات
+      <div class="top-info-box">
+        <div class="top-info-col">
+          <div>رقم الطلب: <span id="invNum">SAM-726447</span></div>
+          <div id="invDate">تاريخ الطلب: --/--/----</div>
+        </div>
+        <div class="top-info-col" style="text-align: left;">
+          <div>حالة الدفع: <span style="color: #137333;">مكتمل</span></div>
+          <div>طريقة الدفع: <span id="payMethodText">تقسيط</span></div>
+        </div>
+      </div>
+
+      <div class="customer-section">
+        <h3>بيانات العميل:</h3>
+        <div class="cust-row">الاسم: <span id="custName"></span></div>
+        <div class="cust-row">رقم واتساب: <span id="custPhone"></span></div>
+        <div class="cust-row">العنوان: <span id="custCity"></span></div>
+      </div>
+
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>المنتج</th>
+            <th>الكمية</th>
+            <th>سعر الوحدة</th>
+            <th>الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody id="itemsTableBody"></tbody>
+      </table>
+
+      <div class="summary-section-box">
+        <div class="summary-details">
+          <div class="summary-row">
+            <span>المجموع الفرعي:</span>
+            <span id="subTotalVal">0.00 د.إ</span>
+          </div>
+          <div class="summary-row installment-row">
+            <span>خطة التقسيط:</span>
+            <span id="installMonths">12 شهر</span>
+          </div>
+          <div class="summary-row total-bold">
+            <span>الإجمالي:</span>
+            <span id="grandTotalVal">0.00 د.إ</span>
+          </div>
+          <div class="summary-row paid-row">
+            <span>الدَفعة الأولى (تم دفعها):</span>
+            <span id="firstPayVal">0.00 د.إ</span>
+          </div>
+        </div>
+
+        <div class="certified-stamp-box">
+          <span>الختم المعتمد</span>
+          <img src="img/logo.jpg" alt="Stamp" style="height:45px; object-fit:contain;" onerror="this.style.display='none'">
+        </div>
+      </div>
+
+      <div class="footer-note">
+        شكراً لتسوقكم معنا!<br>PLAY PHONES - المتجر الأول في الإمارات
+      </div>
     </div>
   </div>
 
-  <div style="page-break-after: always; margin: 40px 0;"></div>
+  <!-- القسم الثاني: ملفات تقسيط -->
+  <div id="panel-installment" class="tab-panel" style="display:none;">
+    <div class="installment-file-box">
+      <div class="inv-header">
+        <div style="font-size: 13px; font-weight: 700;">
+          <div>PLAY PHONES</div>
+          <div style="font-size: 11px; color: #555;">The first store in the Emirates</div>
+        </div>
+        <div>
+          <img src="img/logo.jpg" alt="PLAY PHONES" class="logo-img" onerror="this.style.display='none'">
+        </div>
+        <div style="text-align: left; font-size: 13px; font-weight: 700;">
+          <div>بلاي فونز</div>
+          <div style="font-size: 11px; color: #555;">المتجر الأول في الامارات</div>
+        </div>
+      </div>
 
-  <!-- 2. عقد بيع بالتقسيط المدمج باسم PLAY PHONES (مع المنتجات الديناميكية) -->
-  <div class="contract-box">
-    <div class="inv-header">
-      <div style="font-size: 13px; font-weight: 700;">
-        <div>PLAY PHONES</div>
-        <div style="font-size: 11px; color: #555;">The first store in the Emirates</div>
+      <div class="inst-top-banner">
+        <div>
+          <div>اسم العميل: <span id="instCustName">-</span></div>
+          <div>رقم الجوال: <span id="instCustPhone" dir="ltr">-</span></div>
+          <div>العنوان: <span id="instCustAddress">-</span></div>
+        </div>
+        <div style="text-align: left;">
+          <div>رقم الفاتورة: <span id="instInvCode">-</span></div>
+          <div>التاريخ: <span id="instTodayDate">-</span></div>
+        </div>
       </div>
-      <div>
-        <img src="img/logo.jpg" alt="PLAY PHONES" class="logo-img" onerror="this.style.display='none'">
+
+      <div class="inst-section-bar">تفاصيل الفاتورة</div>
+      <div class="inst-product-box">
+        <div id="instProductsList">-</div>
+        <div class="inst-downpayment">الدفعة الأولى: <span id="instFirstPay">0.00</span> د.إ</div>
       </div>
-      <div style="text-align: left; font-size: 13px; font-weight: 700;">
-        <div>بلاي فونز</div>
-        <div style="font-size: 11px; color: #555;">المتجر الأول في الامارات</div>
+
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th>تاريخ الاستحقاق</th>
+            <th>الدفعة</th>
+            <th>تاريخ الاستحقاق</th>
+            <th>الدفعة</th>
+            <th>تاريخ الاستحقاق</th>
+            <th>الدفعة</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleTableBody"></tbody>
+      </table>
+
+      <div class="inst-total-bar">
+        <span>المجموع:</span>
+        <span id="instGrandTotal">0.00 د.إ</span>
       </div>
+
+      <div class="inst-brand-footer">بلاي فونز</div>
     </div>
 
-    <div class="contract-title">عقد بيع بالتقسيط</div>
-
-    <div class="contract-body">
-      نحن PLAY PHONES، رقم التواصل: <span style="direction: ltr; display: inline-block;">05868669869</span>، عنوانه/ <span id="cAddress">Alain</span>.<br>
-      أقر أنا في كامل قواي العقلية أني قمت بشراء المنتجات التالية بالتقسيط من مؤسسة PLAY PHONES:<br>
-      <b><span id="contractProductsList">- جاري تحميل المنتجات...</span></b><br>
-      <b>بمبلغ إجمالي وقدره <span id="cTotalAmount">0.00</span> د.إ فقط.</b><br><br>
-      على أن أقوم بسداد المبلغ على أقساط شهرية بمبلغ وقدره <span id="cMonthlyAmount">0.00</span> د.إ فقط؛ اعتباراً من تاريخ <span id="cStartDate">--/--/----</span> وحتى سداد كامل المبلغ المذكور أعلاه.<br><br>
-      <b>بند التأخير والالتزام:</b> يُمنح العميل فرصتي (2) سماح عند التأخر في سداد الأقساط، مع إرسال تنبيهات تذكيرية له. وفي حال تكرار التأخير للمرة الثالثة، يحق للمتجر توجيه إخطار رسمي للعميل والمطالبة بالمبالغ المستحقة واتخاذ الإجراءات القانونية المتاحة وفقاً للقوانين المعمول بها في دولة الإمارات العربية المتحدة.<br><br>
-      كما أقر أنا على علم تام بأنه لا يوجد التزامات مالية أو كفالات غرامية؛ وقد أخذت والله خير الشاهدين.
-    </div>
-
-    <div class="signature-section">
-      <div>الاسم/ <span id="cSignatureName">اسم العميل</span>.</div>
-      <div class="sig-img-box">
-        <span>التوقيع/</span>
-        <img src="img/logo.jpg" alt="Signature Stamp" style="height: 40px; object-fit: contain; border: 1px solid #ddd; padding: 2px; border-radius: 4px;" onerror="this.style.display='none'">
+    <div class="contract-box">
+      <div class="contract-title">عقد بيع بالتقسيط</div>
+      <div class="contract-body">
+        نحن PLAY PHONES، رقم التواصل: <span style="direction: ltr; display: inline-block;">05868669869</span>، عنوانه/ <span id="cAddress">الإمارات</span>.<br>
+        أقر أنا في كامل قواي العقلية أني قمت بشراء المنتجات التالية بالتقسيط من مؤسسة PLAY PHONES:<br>
+        <b><span id="contractProductsList">-</span></b><br>
+        <b>بمبلغ إجمالي وقدره <span id="cTotalAmount">0.00</span> د.إ فقط.</b><br><br>
+        على أن أقوم بسداد المبلغ على أقساط شهرية بمبلغ وقدره <span id="cMonthlyAmount">0.00</span> د.إ فقط؛ اعتباراً من تاريخ <span id="cStartDate">--/--/----</span> وحتى سداد كامل المبلغ المذكور أعلاه.<br><br>
+        <b>بند التأخير والالتزام:</b> يُمنح العميل فرصتي (2) سماح عند التأخر في سداد الأقساط، مع إرسال تنبيهات تذكيرية له. وفي حال تكرار التأخير للمرة الثالثة، يحق للمتجر توجيه إخطار رسمي للعميل والمطالبة بالمبالغ المستحقة واتخاذ الإجراءات القانونية المتاحة وفقاً للقوانين المعمول بها في دولة الإمارات العربية المتحدة.<br><br>
+        كما أقر أنا على علم تام بأنه لا يوجد التزامات مالية أو كفالات غرامية؛ وقد أخذت والله خير الشاهدين.
+      </div>
+      <div class="signature-section">
+        <div>الاسم/ <span id="cSignatureName">اسم العميل</span>.</div>
+        <div class="sig-img-box">
+          <span>التوقيع/</span>
+          <img src="img/logo.jpg" alt="Signature Stamp" style="height: 40px; object-fit: contain; border: 1px solid #ddd; padding: 2px; border-radius: 4px;" onerror="this.style.display='none'">
+        </div>
       </div>
     </div>
   </div>
@@ -400,13 +557,43 @@
 </div>
 
 <script>
+  function openSection(tab) {
+    const invPanel = document.getElementById('panel-invoice');
+    const instPanel = document.getElementById('panel-installment');
+    const btnInv = document.getElementById('btnShowInvoice');
+    const btnInst = document.getElementById('btnShowInstallment');
+    const container = document.getElementById('printContainer');
+
+    container.classList.add('show');
+
+    if (tab === 'installment') {
+      invPanel.style.display = 'none';
+      instPanel.style.display = 'block';
+      btnInst.classList.add('active');
+      btnInv.classList.remove('active');
+    } else {
+      instPanel.style.display = 'none';
+      invPanel.style.display = 'block';
+      btnInv.classList.add('active');
+      btnInst.classList.remove('active');
+    }
+  }
+
   function parsePrice(val) {
     if (!val) return 0;
     if (typeof val === 'number') return val;
     return Number(String(val).replace(/[^0-9.]/g, '')) || 0;
   }
   const fmt = n => Number(n || 0).toLocaleString('en-US', {minimumFractionDigits: 2}) + ' د.إ';
+  const fmtNum = n => Number(n || 0).toLocaleString('en-US', {minimumFractionDigits: 2});
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function formatDMY(dateObj) {
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const y = dateObj.getFullYear();
+    return `${d}/${m}/${y}`;
+  }
 
   document.addEventListener('DOMContentLoaded', () => {
     const $ = id => document.getElementById(id);
@@ -431,6 +618,7 @@
     let rawPrice = 0;
     let tableHtml = '';
     let contractProductsHtml = '';
+    let instProductsHtml = '';
     let plainProductsList = [];
 
     if (hasOrder) {
@@ -450,6 +638,7 @@
           </tr>`;
 
         contractProductsHtml += `• ${esc(it.name)}${esc(detailText)} : الكمية (${q}) بسعر ${fmt(tot)}<br>`;
+        instProductsHtml += `<div>• ${esc(it.name)}${esc(detailText)} — ${fmt(tot)}</div>`;
         plainProductsList.push(`${it.name}${detailText} × ${q}`);
       });
       if (Number(order.total) > 0) rawPrice = Number(order.total);
@@ -464,16 +653,19 @@
 
         tableHtml += `<tr><td>${esc(pName)}</td><td>${q}</td><td>${fmt(p)}</td><td>${fmt(itemTotal)}</td></tr>`;
         contractProductsHtml += `• ${esc(pName)} : الكمية (${q}) بسعر ${fmt(itemTotal)}<br>`;
+        instProductsHtml += `<div>• ${esc(pName)} — ${fmt(itemTotal)}</div>`;
         plainProductsList.push(`${pName} × ${q}`);
       });
     } else {
       tableHtml = '<tr><td colspan="4" style="text-align:center;color:#888">لا توجد منتجات في هذا الطلب</td></tr>';
       contractProductsHtml = '• منتج عام';
+      instProductsHtml = '<div>• منتج عام</div>';
       plainProductsList.push('منتج عام');
     }
 
     $('itemsTableBody').innerHTML = tableHtml;
     $('contractProductsList').innerHTML = contractProductsHtml;
+    $('instProductsList').innerHTML = instProductsHtml;
 
     let invId = (hasOrder && order.id) || orderInfo.invId || orderInfo.orderId;
     let dateStr = hasOrder && order.invDate;
@@ -499,24 +691,30 @@
     phoneEl.style.unicodeBidi = 'isolate';
     $('custCity').textContent = custAddress;
 
-    // تعبئة بيانات العقد تلقائياً
-    $('cSignatureName').textContent = custName;
-    $('cAddress').textContent = custAddress;
+    $('instCustName').textContent = custName;
+    $('instCustPhone').textContent = custPhone || '-';
+    $('instCustAddress').textContent = custAddress;
+    $('instInvCode').textContent = '#INV-' + invId;
 
-    let methodText, planText, firstPay, monthlyVal, monthsCount = 3;
+    const today = new Date();
+    const formattedDate = formatDMY(today);
+    $('instTodayDate').textContent = formattedDate;
+
+    let methodText, planText, firstPay, monthlyVal, monthsCount = 12;
     if (hasOrder) {
       methodText = order.methodText || 'تقسيط';
       firstPay = Number(order.firstPay) || 0;
-      monthsCount = Number(order.months) || 3;
+      monthsCount = Number(order.months) || 12;
       monthlyVal = order.monthly || ((rawPrice - firstPay) / monthsCount);
       planText = order.method === 'full' ? 'دفع كامل' : monthsCount + ' شهر';
     } else {
       methodText = orderInfo.payMethod || orderInfo.payment || 'تقسيط';
-      monthsCount = Number(orderInfo.months) || 3;
+      monthsCount = Number(orderInfo.months) || 12;
       planText = monthsCount + ' شهر';
-      firstPay = orderInfo.firstPay || Math.round(rawPrice * 0.1);
+      firstPay = orderInfo.firstPay || Math.round(rawPrice * 0.25);
       monthlyVal = (rawPrice - firstPay) / monthsCount;
     }
+
     $('payMethodText').textContent = methodText;
     $('installMonths').textContent = planText;
 
@@ -526,14 +724,47 @@
     $('grandTotalVal').textContent = formattedTotal;
     $('firstPayVal').textContent = formattedFirstPay;
 
-    $('cTotalAmount').textContent = Number(rawPrice).toLocaleString('en-US', {minimumFractionDigits: 2});
-    $('cMonthlyAmount').textContent = Number(monthlyVal).toLocaleString('en-US', {minimumFractionDigits: 2});
+    $('instFirstPay').textContent = fmtNum(firstPay);
+    $('instGrandTotal').textContent = formattedTotal;
 
-    const today = new Date();
-    const formattedDate = String(today.getDate()).padStart(2, '0') + '/' + String(today.getMonth() + 1).padStart(2, '0') + '/' + today.getFullYear();
+    // بناء جدول الأقساط (3 أعمدة متجاورة حسب الصور)
+    const totalInstallments = Math.max(3, Number(monthsCount) || 12);
+    const remaining = Math.max(0, rawPrice - firstPay);
+    const perInstallment = remaining / totalInstallments;
+    const scheduleEntries = [];
+
+    for (let i = 1; i <= totalInstallments; i++) {
+      const due = new Date(today.getFullYear(), today.getMonth() + i, today.getDate());
+      scheduleEntries.push({
+        date: formatDMY(due),
+        amount: fmtNum(perInstallment) + ' د.إ'
+      });
+    }
+
+    const colsPerRow = 3;
+    const rowsCount = Math.ceil(scheduleEntries.length / colsPerRow);
+    let schedHtml = '';
+    for (let r = 0; r < rowsCount; r++) {
+      schedHtml += '<tr>';
+      for (let c = 0; c < colsPerRow; c++) {
+        const idx = r * colsPerRow + c;
+        const entry = scheduleEntries[idx];
+        if (entry) {
+          schedHtml += `<td>${entry.date}</td><td>${entry.amount}</td>`;
+        } else {
+          schedHtml += `<td>-</td><td>-</td>`;
+        }
+      }
+      schedHtml += '</tr>';
+    }
+    $('scheduleTableBody').innerHTML = schedHtml;
+
+    $('cSignatureName').textContent = custName;
+    $('cAddress').textContent = custAddress;
+    $('cTotalAmount').textContent = fmtNum(rawPrice);
+    $('cMonthlyAmount').textContent = fmtNum(monthlyVal);
     $('cStartDate').textContent = formattedDate;
 
-    // حفظ بيانات الفاتورة والطلب في a2_pending_order لكي تستخدمها صفحة الفيزا
     try {
       const prevPending = JSON.parse(localStorage.getItem('a2_pending_order') || '{}');
       localStorage.setItem('a2_pending_order', JSON.stringify({
@@ -550,6 +781,7 @@
   });
 
   function downloadInvoicePDF() {
+    document.getElementById('printContainer').classList.add('show');
     window.print();
   }
 </script>
